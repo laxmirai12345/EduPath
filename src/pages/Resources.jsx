@@ -1,0 +1,36 @@
+import { useMemo, useState } from 'react';
+import Icon from '../components/Icon.jsx';
+import PageHeading from '../components/PageHeading.jsx';
+import PhotoImage from '../components/PhotoImage.jsx';
+
+const resources = [
+  { title: 'Design thinking: start with people', category: 'Design', format: 'Course', time: '35 min', icon: '✳', tint: 'lilac', description: 'A friendly introduction to asking better questions and designing around real needs.', image: 'https://images.unsplash.com/photo-1558655146-9f40138edfeb?auto=format&fit=crop&w=800&q=80' },
+  { title: 'A day in the life of a product designer', category: 'Career stories', format: 'Video', time: '12 min', icon: '▶', tint: 'peach', description: 'Follow a designer through research, collaboration, and a little creative problem-solving.', image: 'https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=800&q=80' },
+  { title: 'Your first portfolio, made simple', category: 'Career skills', format: 'Guide', time: '20 min', icon: '▤', tint: 'mint', description: 'A practical guide to showing your process, not just the polished final result.', image: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=800&q=80' },
+  { title: 'Getting started with Figma', category: 'Design', format: 'Course', time: '45 min', icon: '◈', tint: 'blue', description: 'Learn the basics of wireframes, components, and interactive prototypes.', image: 'https://images.unsplash.com/photo-1586717791821-3f44a563fa4c?auto=format&fit=crop&w=800&q=80' },
+  { title: 'How to make a career change', category: 'Career stories', format: 'E-book', time: '25 min', icon: '↗', tint: 'peach', description: 'Real stories and useful questions for anyone exploring a new direction.', image: 'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=800&q=80' },
+  { title: 'Building your first web project', category: 'Technology', format: 'Course', time: '60 min', icon: '</>', tint: 'blue', description: 'Turn a small idea into a working website, one beginner-friendly step at a time.', image: 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=800&q=80' },
+  { title: 'The art of asking good questions', category: 'Career skills', format: 'Video', time: '18 min', icon: '✎', tint: 'mint', description: 'Learn how thoughtful questions unlock better collaboration and clearer insights.', image: 'https://images.unsplash.com/photo-1528605248644-14dd04022da1?auto=format&fit=crop&w=800&q=80' },
+];
+
+const resourceCategories = ['Everything', 'Design', 'Career stories', 'Career skills', 'Technology'];
+
+export default function Resources() {
+  const [query, setQuery] = useState('');
+  const [category, setCategory] = useState('Everything');
+  const [format, setFormat] = useState('All formats');
+  const [selected, setSelected] = useState(null);
+  const [saved, setSaved] = useState([]);
+  const filtered = useMemo(() => resources.filter((resource) => (category === 'Everything' || resource.category === category) && (format === 'All formats' || resource.format === format) && `${resource.title} ${resource.category} ${resource.description}`.toLowerCase().includes(query.toLowerCase())), [category, format, query]);
+  function toggleSaved(title) {
+    setSaved((current) => current.includes(title) ? current.filter((item) => item !== title) : [...current, title]);
+  }
+  return <div className="page-container resources-page"><PageHeading eyebrow="A LITTLE SOMETHING TO LEARN FROM" title="Ideas for wherever you are." description="Short courses, honest stories, and useful guides to help you take the next step—at your own pace." action={<span className="results-pill">{filtered.length} resources</span>} />
+    <div className="resource-hero"><div className="resource-hero-decoration">✳</div><span className="eyebrow eyebrow-light">PICK UP A NEW IDEA</span><h2>Little things you learn<br />can take you <em>somewhere big.</em></h2><p>Thoughtful resources for the questions you’re asking right now.</p></div>
+    <div className="resource-toolbar"><div className="search-field"><Icon name="search" size={19} /><input placeholder="Search courses, stories, and guides" value={query} onChange={(e) => setQuery(e.target.value)} /></div><label className="format-select">Format <select value={format} onChange={(e) => setFormat(e.target.value)}><option>All formats</option><option>Course</option><option>Video</option><option>Guide</option><option>E-book</option></select></label></div>
+    <div className="category-pills resource-categories">{resourceCategories.map((item) => <button key={item} className={category === item ? 'category-pill active' : 'category-pill'} onClick={() => setCategory(item)}>{item}</button>)}</div>
+    <div className="resource-section-heading"><div><span className="eyebrow">MADE FOR YOUR NEXT STEP</span><h2>Worth your curious mind</h2></div><span className="muted-count">A mix of quick and deeper dives</span></div>
+    {filtered.length ? <div className="resource-grid">{filtered.map((resource) => <article className="resource-card" key={resource.title}><div className={`resource-cover ${resource.tint}`}><PhotoImage src={resource.image} alt="" className="resource-photo" /><span className="resource-cover-icon">{resource.icon}</span><button className={`save-resource ${saved.includes(resource.title) ? 'is-saved' : ''}`} onClick={() => toggleSaved(resource.title)} aria-label={saved.includes(resource.title) ? 'Remove saved resource' : 'Save resource'}>{saved.includes(resource.title) ? '♥' : '♡'}</button><span className="resource-format-tag">{resource.format}</span></div><div className="resource-card-body"><span className="career-category">{resource.category} <i>·</i> {resource.time}</span><h3>{resource.title}</h3><p>{resource.description}</p><button className="text-link" onClick={() => setSelected(resource)}>Explore resource <Icon name="arrow" size={15} /></button></div></article>)}</div> : <div className="empty-state"><span>✳</span><h3>Nothing here just yet</h3><p>Try another search or a different resource type.</p><button className="button button-outline" onClick={() => { setQuery(''); setCategory('Everything'); setFormat('All formats'); }}>Clear filters</button></div>}
+    {selected && <div className="modal-backdrop" role="presentation" onClick={() => setSelected(null)}><section className="detail-modal" role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()}><button className="modal-close icon-button" aria-label="Close details" onClick={() => setSelected(null)}><Icon name="close" /></button><span className={`career-symbol ${selected.tint}`}>{selected.icon}</span><span className="eyebrow">{selected.format} · {selected.time} · {selected.category}</span><h2>{selected.title}</h2><p>{selected.description}</p><p className="resource-detail-note">This demo resource gives you a starting point to explore. Save it to your list so you can come back to it anytime.</p><button className="button button-primary" onClick={() => toggleSaved(selected.title)}>{saved.includes(selected.title) ? 'Saved to your list' : 'Save for later'} <Icon name={saved.includes(selected.title) ? 'check' : 'plus'} size={16} /></button></section></div>}
+  </div>;
+}
