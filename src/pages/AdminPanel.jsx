@@ -145,7 +145,7 @@ function ManagementPage({ config }) {
     if (!window.confirm(`Delete “${record[columns[0]]}” from this demo list?`)) return;
     setRecords((current) => current.filter((item) => item.id !== record.id));
     setNotice(`${config.singular} deleted.`);
-    window.setTimeout(() => setNotice(''), 2400);
+    window.setTimeout(() => setNotice(''), 2400);git push -u origin main
   }
 
   return <div className="admin-page"><div className="admin-page-heading"><div><span className="eyebrow">CONTENT & OPERATIONS</span><h1>{config.title}</h1><p>{config.description} Changes are stored in this browser for the demonstration.</p></div><button className="button button-primary" onClick={() => { setEditing(null); setShowForm(true); }}><Icon name="plus" size={17} /> Add {config.singular}</button></div>
